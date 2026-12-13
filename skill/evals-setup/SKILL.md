@@ -1,0 +1,40 @@
+---
+name: evals-setup
+description: Set up or review an Assay eval plan for a project — write evals/EVALS.md, starter cases, and run gate reviews. Use when starting a build phase, closing a phase, or after a bug that should become a regression case.
+---
+
+# evals-setup
+
+Applies the Assay framework (levels L0–L5, gates G0–G4, maturity E0–E4) to the current project.
+
+## Modes
+
+**1. Init** (project has no `evals/` folder)
+1. Read the project's README, state/lessons files and recent commits.
+2. Classify the build type; list components and rate risk H/M/L.
+3. Create `evals/EVALS.md` from the Assay template. Fill §1–4 and §9. Mark each gate's status from evidence only, never from assumptions.
+4. Propose 10–20 starter cases in `evals/cases/`, incident-sourced first. Set `privacy: private` on anything with real client, trading or personal data.
+5. State the eval maturity (E0–E4) in one line, plus the next 3 eval actions.
+
+**2. Gate review** (user says "close phase", "gate review", "are we ready to ship")
+1. Use `gate-review.md`. Require a dated run result for each claim.
+2. List misses with a decision: fix, accept with reason, or lower threshold with reason.
+3. Update EVALS.md §4 and maturity only if the gate is met.
+
+**3. Incident → case** (after any bug fix or new lesson)
+1. Write one case reproducing the bug (`source: incident`).
+2. Add it to the fast tier.
+3. If a lessons-learned file exists, link the case ID next to the lesson.
+
+**4. Model selection** (new AI component, or new candidate model)
+1. Build or reuse a 20–50 case selection set.
+2. Sweep cheapest-first: local → free (ModelWatch) → Haiku → Sonnet → Opus.
+3. Record the cheapest passing model in EVALS.md §5.
+
+## Rules
+- Write evals before code for any new phase: G0 comes first.
+- Use the lowest level that can catch the failure. An L3 judge must be a different model and calibrated (≥ 80% agreement with the user's labels).
+- Never put private data in a `privacy: public` case.
+- Cases are append-only; retire with a reason.
+- State the recommended model for the current phase in one line.
+- Keep outputs concise; deliver complete files, not snippets to paste.

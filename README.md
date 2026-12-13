@@ -1,0 +1,91 @@
+# Assay: evals framework for persistent builds
+
+Assay defines how a project proves it works at each build phase (levels L0–L5, gates G0–G4), and runs the checks.
+It's a SAMO Lab building block: a component with proven eval scores in one project can be carried into another along with its cases.
+
+**Practice vs. project.** Evals are a practice you use inside each build. This repo holds the reusable parts:
+
+| Lives here (Assay, public, MIT) | Lives in each project repo (often private) |
+|---|---|
+| Framework spec, levels, gates | `evals/EVALS.md`, the project's eval plan |
+| Case format + JSON schema | `evals/suite.yaml` + `evals/cases/*.yaml` |
+| Runner + scorer library | Project-specific checks and reference code |
+| `evals-setup` Claude skill | `evals/results/`, run history (gate evidence) |
+| Reference eval plans (`examples/`) | — |
+
+ModelWatch is the model-selection back end: Assay owns the cases and gates, and ModelWatch runs the model sweeps (FRAMEWORK §6).
+
+## Install
+
+```bash
+pip install -e .            # from this repo; gives the `assay` command
+```
+
+Python ≥ 3.10. Depends on `pyyaml` and `jsonschema`.
+
+## Use
+
+```bash
+assay validate path/to/evals                 # schema-check every case
+assay validate path/to/evals --public-only   # fail if any case is privacy: private
+assay run path/to/evals                      # fast tier: L0 + L1 + all incident cases
+assay run path/to/evals --tier standard      # + L2 golden sets
+assay run path/to/evals --tier full          # everything (L3 judge arrives in Phase 3)
+assay run path/to/evals --case kestrel-l1-0013
+```
+
+Each run writes `results/<run_id>.jsonl` (one record per case), `results/<run_id>.md`, and `results/latest.md`.
+Exit code `0` = all pass (skips allowed) · `1` = a fail or error · `2` = invalid suite or privacy breach. This makes it ready for CI and pre-deploy hooks.
+
+### A suite
+
+```
+evals/
+├── suite.yaml        # name, project, default target
+├── cases/*.yaml      # one case per file, or a `cases:` list
+└── ...               # reference code / check scripts
+```
+
+```yaml
+# suite.yaml
+name: kestrel-rules
+target: {type: python, path: ., callable: kestrel_rules:evaluate}
+```
+
+**Targets:** how a case reaches the system under test. A case can override the suite's target.
+
+| Type | Call | Output |
+|---|---|---|
+| `python` | `module:function(input)` | return value |
+| `shell` | `cmd` in `workdir`, input JSON on stdin | stdout (JSON if parseable) |
+| `http` | `url`, `method`, `body` | JSON response |
+| `static` | none; `input.output` is the recorded output | for replays and judged cases |
+
+`${VAR}` anywhere in input/target is read from the environment. If it's unset, the case is **skipped**, not failed, so secrets and live URLs never go in case files.
+A target can return `_meta: {model, provider, cost_usd}` to record which model answered.
+
+**Scorers:** `exact` (opt. `unordered`), `numeric_tol` (`abs`/`pct`), `set_f1` (`metric: f1|precision|recall`), `field_accuracy` (`weights`, per-field `tolerance`), `regex`, `contains`, `schema_valid` (handy for "at least N items": `{type: array, minItems: N}`), `trace_check`, `latency_ms`, `cost_usd`, `rubric_judge` (Phase 3). Any scorer takes `field: a.b.c` to score part of the output.
+
+Try it: `assay run examples/demo-suite --tier full`
+
+## Layout
+
+```
+FRAMEWORK.md   spec          ROADMAP.md   phases and gate status     COVERAGE.md   build types and gaps
+templates/     EVALS.md, eval-case.yaml, rubric.yaml, gate-review.md
+schema/        eval-case.schema.json (copy shipped in src/assay/schema.json)
+src/assay/     runner: cli, core, targets, scorers, report
+tests/         pytest
+examples/      9 reference eval plans + demo-suite
+skill/         evals-setup Claude skill
+docs/gates/    gate review records for Assay itself
+```
+
+## Principles
+
+1. Write evals before code: G0 opens every phase.
+2. Every bug becomes a case.
+3. Prefer deterministic scorers; use a judge only when needed, calibrated.
+4. Evals pick the model: the cheapest one that passes.
+5. Private data stays in private repos (`--public-only` enforces this).
+6. A fast tier exists, so evals actually get run.

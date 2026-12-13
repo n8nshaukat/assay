@@ -1,0 +1,26 @@
+# Rubric for L3 judged evals
+id: diary-voice-v1
+applies_to: diary.entry_writer
+judge:
+  model: <different from the model under test>
+  calibration:
+    labelled_cases: 15          # your own pass/fail labels
+    min_agreement: 0.80          # judge must match your labels this often before its scores count
+scale: 1-5
+pass_mark: 4                     # mean across criteria
+criteria:
+  - name: voice
+    weight: 3
+    pass_looks_like: "Reads like Ali's W49 journal: reflective, first person, plain"
+    fail_looks_like: "Report format, bullet dump, corporate tone"
+  - name: accuracy
+    weight: 3
+    pass_looks_like: "Every claim traces to a session in the week's export"
+    fail_looks_like: "Invents work or outcomes"
+  - name: focus_vs_adhoc
+    weight: 2
+    pass_looks_like: "Persistent projects separated from one-off queries"
+    fail_looks_like: "Everything in one undifferentiated list"
+hard_fails:                      # any one of these fails the case outright
+  - "Contains private client or trading data"
+  - "Published instead of saved as draft"

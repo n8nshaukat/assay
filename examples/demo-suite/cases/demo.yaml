@@ -1,0 +1,4 @@
+cases:
+  - {id: demo-l1-0001, component: counter, level: L1, input: {text: "hello assay world"}, expected: {words: 3, chars: 17}, scorer: {type: field_accuracy}, threshold: 1.0, source: synthetic, privacy: public}
+  - {id: demo-l1-0002, component: counter, level: L1, input: {text: ""}, expected: 0, scorer: {type: exact, field: words}, threshold: 1.0, source: incident, privacy: public, description: "Empty input once crashed the counter"}
+  - {id: demo-l2-0001, component: upper, level: L2, input: {text: "evals first"}, expected: "^EVALS", scorer: {type: regex, field: upper}, threshold: 1.0, source: synthetic, privacy: public}

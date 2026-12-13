@@ -1,0 +1,24 @@
+# One eval case. A file can also hold a list of these under `cases:`.
+id: manifest-l2-0001            # <project>-<level>-<nnnn>, never reused
+component: extractor.part_table # matches EVALS.md §2
+level: L2                        # L0..L5
+description: >
+  Parts table on page 214 of the S50MC-C manual, including a continuation row.
+input:
+  file: private/manuals/s50mc-c_p214.pdf   # or inline: {...}
+  params: {page: 214}
+expected:
+  file: private/expected/s50mc-c_p214.json
+scorer:
+  type: field_accuracy           # see FRAMEWORK.md §5
+  weights: {part_number: 3, description: 1, qty: 2}
+threshold: 0.95
+budgets:                         # optional non-functional limits
+  latency_ms: 30000
+  cost_usd: 0.01
+source: real                     # incident | real | synthetic | benchmark
+privacy: private                 # public | private
+tags: [continuation-row, ocr-fallback]
+status: active                   # active | retired
+retired_reason: null
+added: 2026-12-13

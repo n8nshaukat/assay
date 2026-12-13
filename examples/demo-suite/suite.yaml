@@ -1,0 +1,3 @@
+name: demo-word-stats
+project: demo
+target: {type: python, path: ., callable: demo_target:word_stats}
