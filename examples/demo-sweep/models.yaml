@@ -1,0 +1,10 @@
+# Cheapest first. Offline mock models, so the demo runs anywhere.
+# Real list example (in your project):
+#   - {provider: ollama, model: "qwen2.5:7b", price: {in: 0, out: 0}}
+#   - {provider: groq, model: llama-3.3-70b-versatile, price: {in: 0, out: 0}}
+#   - {provider: anthropic, model: claude-haiku-5-5, price: {in: <USD/Mtok>, out: <USD/Mtok>}}
+#   - {provider: anthropic, model: claude-sonnet-5-5, price: {in: <USD/Mtok>, out: <USD/Mtok>}}
+models:
+  - {provider: mock, model: lower, price: {in: 0, out: 0}}
+  - {provider: mock, model: upper, price: {in: 0.1, out: 0.4}}
+  - {provider: mock, model: echo,  price: {in: 3, out: 15}}

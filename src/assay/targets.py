@@ -77,6 +77,19 @@ def call(target: dict, payload, suite_dir: Path, timeout: float):
                                    headers={"Content-Type": "application/json", **req.get("headers", {})})
         with urllib.request.urlopen(r, timeout=timeout) as resp:
             return _parse(resp.read().decode())
+    if kind == "llm":
+        from . import providers
+        provider = os.environ.get("ASSAY_PROVIDER") or target.get("provider")
+        model = os.environ.get("ASSAY_MODEL") or target.get("model")
+        if not (provider and model):
+            raise ValueError("llm target needs provider+model (target fields, or set by `assay sweep`)")
+        data = payload if isinstance(payload, dict) else {"input": payload}
+        prompt = target["prompt"].format(**{k: (v if isinstance(v, str) else json.dumps(v)) for k, v in data.items()})
+        r = providers.complete(provider, model, prompt, target.get("system"), target.get("max_tokens", 1024))
+        out = _parse(r["text"]) if target.get("parse", "text") == "json" else r["text"].strip()
+        price = (json.loads(os.environ["ASSAY_PRICE"]) if os.environ.get("ASSAY_PRICE") else target.get("price"))
+        meta = {"model": model, "provider": provider, "cost_usd": providers.cost(r, price)}
+        return {"value": out, "_meta": meta} if not isinstance(out, dict) else {**out, "_meta": meta}
     if kind == "static":
         return payload.get("output") if isinstance(payload, dict) else payload
     raise ValueError(f"unknown target type {kind}")

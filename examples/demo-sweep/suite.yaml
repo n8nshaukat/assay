@@ -1,0 +1,5 @@
+name: demo-sweep
+project: demo
+# llm target: the prompt is filled from the case input and sent to whichever model `assay sweep` is trying
+target: {type: llm, prompt: "{text}"}
+selection: {min_pass_rate: 1.0}

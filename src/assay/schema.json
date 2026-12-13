@@ -3,31 +3,126 @@
   "$id": "assay/eval-case.schema.json",
   "title": "Assay eval case",
   "type": "object",
-  "required": ["id", "component", "level", "input", "expected", "scorer", "threshold", "source", "privacy"],
+  "required": [
+    "id",
+    "component",
+    "level",
+    "input",
+    "expected",
+    "scorer",
+    "threshold",
+    "source",
+    "privacy"
+  ],
   "properties": {
-    "id": {"type": "string", "pattern": "^[a-z0-9-]+-l[0-5]-[0-9]{4}$"},
-    "component": {"type": "string"},
-    "level": {"enum": ["L0", "L1", "L2", "L3", "L4", "L5"]},
-    "description": {"type": "string"},
-    "input": {"type": "object"},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+-l[0-5]-[0-9]{4}$"
+    },
+    "component": {
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "input": {
+      "type": "object"
+    },
     "expected": {},
     "scorer": {
       "type": "object",
-      "required": ["type"],
+      "required": [
+        "type"
+      ],
       "properties": {
-        "type": {"enum": ["exact", "numeric_tol", "set_f1", "field_accuracy", "regex", "contains", "schema_valid", "rubric_judge", "trace_check", "latency_ms", "cost_usd", "custom"]}
+        "type": {
+          "enum": [
+            "exact",
+            "numeric_tol",
+            "set_f1",
+            "field_accuracy",
+            "regex",
+            "contains",
+            "schema_valid",
+            "rubric_judge",
+            "trace_check",
+            "latency_ms",
+            "cost_usd",
+            "custom"
+          ]
+        }
       }
     },
-    "threshold": {"type": "number"},
+    "threshold": {
+      "type": "number"
+    },
     "budgets": {
       "type": "object",
-      "properties": {"latency_ms": {"type": "number"}, "cost_usd": {"type": "number"}}
+      "properties": {
+        "latency_ms": {
+          "type": "number"
+        },
+        "cost_usd": {
+          "type": "number"
+        }
+      }
     },
-    "source": {"enum": ["incident", "real", "synthetic", "benchmark"]},
-    "privacy": {"enum": ["public", "private"]},
-    "tags": {"type": "array", "items": {"type": "string"}},
-    "status": {"enum": ["active", "retired"], "default": "active"},
-    "retired_reason": {"type": ["string", "null"]},
-    "added": {"type": "string", "format": "date"}
+    "source": {
+      "enum": [
+        "incident",
+        "real",
+        "synthetic",
+        "benchmark"
+      ]
+    },
+    "privacy": {
+      "enum": [
+        "public",
+        "private"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "active",
+        "retired"
+      ],
+      "default": "active"
+    },
+    "retired_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "added": {
+      "type": "string",
+      "format": "date"
+    },
+    "label": {
+      "enum": [
+        "pass",
+        "fail"
+      ],
+      "description": "Your own verdict, used to calibrate a judge"
+    },
+    "target": {
+      "type": "object"
+    }
   }
 }

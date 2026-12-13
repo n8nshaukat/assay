@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import subprocess
 import time
 import uuid
@@ -133,7 +134,13 @@ def run_case(case: dict, suite: Suite, run_id: str, sha: str | None) -> dict:
         rec.update({k: meta.get(k) for k in ("model", "provider", "cost_usd")})
     expected = _resolve_file(case["expected"], suite.dir)
     measured = {"latency_ms": rec["latency_ms"], "cost_usd": rec["cost_usd"]}
-    s, detail = scorers.score(output, expected, case["scorer"], measured)
+    ctx = {"_suite_dir": suite.dir, "_judge": suite.config.get("judge"),
+           "_model_under_test": rec["model"] or os.environ.get("ASSAY_MODEL")}
+    try:
+        s, detail = scorers.score(output, expected, case["scorer"], measured, ctx)
+    except Exception as e:
+        rec.update(status="error", **{"pass": False}, detail=f"scorer {case['scorer']['type']}: {type(e).__name__}: {e}")
+        return rec
     if s is None:
         rec.update(status="skipped", detail=detail)
         return rec

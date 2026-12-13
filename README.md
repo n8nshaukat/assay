@@ -30,9 +30,20 @@ assay validate path/to/evals                 # schema-check every case
 assay validate path/to/evals --public-only   # fail if any case is privacy: private
 assay run path/to/evals                      # fast tier: L0 + L1 + all incident cases
 assay run path/to/evals --tier standard      # + L2 golden sets
-assay run path/to/evals --tier full          # everything (L3 judge arrives in Phase 3)
+assay run path/to/evals --tier full          # everything
 assay run path/to/evals --case kestrel-l1-0013
+assay calibrate path/to/evals                # judge vs. your labels; must reach min_agreement
+assay sweep path/to/evals --models models.yaml   # cheapest-first model selection
 ```
+
+### Judged evals (L3)
+Add `judge: {provider, model}` to suite.yaml and `scorer: {type: rubric_judge, rubric: rubric.yaml}` to cases.
+Label 10–15 cases yourself (`label: pass|fail`) and run `assay calibrate`. **Judge scores are skipped until the judge agrees with you** at the rubric's `min_agreement`, and a judge may never grade the model it is judging.
+
+### Model selection
+`target: {type: llm, prompt: "...{field}..."}` sends a prompt template to whichever model the sweep is trying. Python and shell targets can read `ASSAY_PROVIDER` / `ASSAY_MODEL` instead.
+`assay sweep` runs the suite per model from `templates/models.yaml` (cheapest first), stops at the first that meets `selection: {min_pass_rate, max_cost_usd}`, and writes `results/model-selection.md`.
+Providers: anthropic, openrouter, groq, nvidia, google, ollama (local), mock (offline tests). Keys come from env vars.
 
 Each run writes `results/<run_id>.jsonl` (one record per case), `results/<run_id>.md`, and `results/latest.md`.
 Exit code `0` = all pass (skips allowed) · `1` = a fail or error · `2` = invalid suite or privacy breach. This makes it ready for CI and pre-deploy hooks.
@@ -60,13 +71,14 @@ target: {type: python, path: ., callable: kestrel_rules:evaluate}
 | `shell` | `cmd` in `workdir`, input JSON on stdin | stdout (JSON if parseable) |
 | `http` | `url`, `method`, `body` | JSON response |
 | `static` | none; `input.output` is the recorded output | for replays and judged cases |
+| `llm` | prompt template → model (set by the sweep or the target) | model text, or JSON with `parse: json` |
 
 `${VAR}` anywhere in input/target is read from the environment. If it's unset, the case is **skipped**, not failed, so secrets and live URLs never go in case files.
 A target can return `_meta: {model, provider, cost_usd}` to record which model answered.
 
-**Scorers:** `exact` (opt. `unordered`), `numeric_tol` (`abs`/`pct`), `set_f1` (`metric: f1|precision|recall`), `field_accuracy` (`weights`, per-field `tolerance`), `regex`, `contains`, `schema_valid` (handy for "at least N items": `{type: array, minItems: N}`), `trace_check`, `latency_ms`, `cost_usd`, `rubric_judge` (Phase 3). Any scorer takes `field: a.b.c` to score part of the output.
+**Scorers:** `exact` (opt. `unordered`), `numeric_tol` (`abs`/`pct`), `set_f1` (`metric: f1|precision|recall`), `field_accuracy` (`weights`, per-field `tolerance`), `regex`, `contains`, `schema_valid` (handy for "at least N items": `{type: array, minItems: N}`), `trace_check`, `latency_ms`, `cost_usd`, `rubric_judge`. Any scorer takes `field: a.b.c` to score part of the output.
 
-Try it: `assay run examples/demo-suite --tier full`
+Try it offline: `assay run examples/demo-suite --tier full` · `assay sweep examples/demo-sweep --models examples/demo-sweep/models.yaml` · `assay calibrate examples/demo-judge` (an always-pass judge, so it fails calibration on purpose)
 
 ## Layout
 

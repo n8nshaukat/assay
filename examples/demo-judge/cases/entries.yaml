@@ -1,0 +1,4 @@
+cases:
+  - {id: demojudge-l3-0001, component: writer, level: L3, label: pass, input: {output: "I took a step back this week to set up evals before building more."}, expected: null, scorer: {type: rubric_judge, rubric: rubric.yaml}, threshold: 0.8, source: synthetic, privacy: public}
+  - {id: demojudge-l3-0002, component: writer, level: L3, label: pass, input: {output: "Small win: the pricing tests caught a crash before any code shipped."}, expected: null, scorer: {type: rubric_judge, rubric: rubric.yaml}, threshold: 0.8, source: synthetic, privacy: public}
+  - {id: demojudge-l3-0003, component: writer, level: L3, label: fail, input: {output: "SUMMARY: 1. Tasks done. 2. Metrics. 3. Next steps."}, expected: null, scorer: {type: rubric_judge, rubric: rubric.yaml}, threshold: 0.8, source: synthetic, privacy: public}

@@ -127,7 +127,8 @@ def budget(kind: str) -> Callable:
 
 
 def rubric_judge(output, expected, cfg):
-    return None, "rubric_judge not configured (Phase 3)"
+    from .judge import judge_scorer
+    return judge_scorer(output, expected, cfg)
 
 
 SCORERS: dict[str, Callable] = {
@@ -145,11 +146,12 @@ SCORERS: dict[str, Callable] = {
 }
 
 
-def score(output, expected, scorer_cfg: dict, measured: dict):
+def score(output, expected, scorer_cfg: dict, measured: dict, ctx: dict | None = None):
     kind = scorer_cfg["type"]
     if kind not in SCORERS:
         return None, f"unknown scorer {kind}"
     cfg = dict(scorer_cfg)
     cfg["_measured"] = measured
+    cfg.update(ctx or {})
     output = _pick(output, cfg.get("field"))
     return SCORERS[kind](output, expected, cfg)

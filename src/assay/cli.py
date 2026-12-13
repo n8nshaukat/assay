@@ -2,6 +2,8 @@
 
   assay validate SUITE [--public-only]
   assay run SUITE [--tier fast|standard|full] [--out DIR] [--case ID ...] [--public-only]
+  assay calibrate SUITE [--rubric FILE]
+  assay sweep SUITE (--models models.yaml | --models-url URL) [--tier standard] [--all]
 
 Exit codes: 0 = all run cases passed (skips allowed) · 1 = any fail/error · 2 = invalid suite/privacy breach
 """
@@ -28,16 +30,47 @@ def main(argv=None) -> int:
     r.add_argument("--out")
     r.add_argument("--case", action="append", dest="cases")
     r.add_argument("--public-only", action="store_true")
+    cb = sub.add_parser("calibrate", help="measure judge agreement with your labels")
+    cb.add_argument("suite")
+    cb.add_argument("--rubric")
+    sw = sub.add_parser("sweep", help="try models cheapest-first and pick the first that passes")
+    sw.add_argument("suite")
+    g = sw.add_mutually_exclusive_group(required=True)
+    g.add_argument("--models")
+    g.add_argument("--models-url", help="e.g. a ModelWatch endpoint returning the models list as JSON")
+    sw.add_argument("--tier", choices=list(TIERS), default="standard")
+    sw.add_argument("--all", action="store_true", help="try every model instead of stopping at the first pass")
     a = p.parse_args(argv)
 
     suite = load_suite(a.suite)
-    problems = list(suite.errors) + (check_privacy(suite) if a.public_only else [])
+    problems = list(suite.errors) + (check_privacy(suite) if getattr(a, "public_only", False) else [])
     if problems:
         print("Suite problems:", *problems, sep="\n  ", file=sys.stderr)
         return 2
     if a.cmd == "validate":
         print(f"OK: {len(suite.cases)} cases valid in {suite.dir.name}")
         return 0
+
+    if a.cmd == "calibrate":
+        from .selection import calibrate
+        for rid, r in calibrate(suite, a.rubric).items():
+            flag = "CALIBRATED" if r["calibrated"] else "NOT CALIBRATED"
+            print(f"{rid}: {flag}: judge {r['judge_model']} agreed on {r['agreement']:.0%} of {r['n']} "
+                  f"(need {r['min_agreement']:.0%}; recommended n={r['recommended_n']})")
+            for row in r["cases"]:
+                if not row["agree"]:
+                    print(f"  disagree {row['case_id']}: you={row['label']} judge={row['judge']} ({row['score']})")
+        return 0
+    if a.cmd == "sweep":
+        from .selection import load_models, sweep
+        r = sweep(suite, load_models(a.models, a.models_url), a.tier, not a.all)
+        for t in r["tried"]:
+            print(f"  {'PASS' if t['meets'] else 'fail'} {t['provider']}/{t['model']}: {t['pass']}/{t['cases']} "
+                  f"cost={t['cost_usd']} latency={t['mean_latency_ms']}")
+        ch = r["chosen"]
+        print(f"chosen: {ch['provider']}/{ch['model']}" if ch else "chosen: none met the bar",
+              "->", suite.dir / "results" / "model-selection.md")
+        return 0 if ch else 1
 
     records, md = run(suite, a.tier, a.out, a.cases)
     c = Counter(x["status"] for x in records)

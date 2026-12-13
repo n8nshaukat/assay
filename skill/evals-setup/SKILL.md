@@ -29,7 +29,11 @@ Applies the Assay framework (levels L0–L5, gates G0–G4, maturity E0–E4) to
 **4. Model selection** (new AI component, or new candidate model)
 1. Build or reuse a 20–50 case selection set.
 2. Sweep cheapest-first: local → free (ModelWatch) → Haiku → Sonnet → Opus.
-3. Record the cheapest passing model in EVALS.md §5.
+3. Run `assay sweep evals --models models.yaml`; copy the chosen row from `results/model-selection.md` into EVALS.md §5.
+
+**5. Judge calibration** (any L3 rubric case)
+1. Have the user label 10–15 cases `label: pass|fail`.
+2. Run `assay calibrate evals`; show the disagreements; refine the rubric wording, not the labels, until agreement ≥ min_agreement.
 
 ## Rules
 - Write evals before code for any new phase: G0 comes first.

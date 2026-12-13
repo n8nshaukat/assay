@@ -1,0 +1,6 @@
+id: demo-voice
+judge: {calibration: {labelled_cases: 3, min_agreement: 0.8}}
+criteria:
+  - {name: voice, weight: 1, pass_looks_like: "First person, reflective, plain", fail_looks_like: "Report format"}
+  - {name: accuracy, weight: 1, pass_looks_like: "Only claims from the source", fail_looks_like: "Invented events"}
+hard_fails: ["Contains private data"]

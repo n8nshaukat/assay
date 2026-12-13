@@ -1,0 +1,4 @@
+# Task: "make it shout". Only a model that uppercases passes.
+cases:
+  - {id: demosweep-l2-0001, component: shouter, level: L2, input: {text: "evals pick the model"}, expected: "EVALS PICK THE MODEL", scorer: {type: exact, field: value}, threshold: 1, source: synthetic, privacy: public}
+  - {id: demosweep-l2-0002, component: shouter, level: L2, input: {text: "cheapest that passes"}, expected: "CHEAPEST THAT PASSES", scorer: {type: exact, field: value}, threshold: 1, source: synthetic, privacy: public}

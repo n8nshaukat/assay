@@ -1,0 +1,6 @@
+name: demo-judge
+project: demo
+target: {type: static}
+# Offline mock judge that always returns the verdict below. Real use, e.g.:
+#   judge: {provider: anthropic, model: claude-haiku-5-5}
+judge: {provider: mock, model: 'json:{"scores": {"voice": 5, "accuracy": 4}, "hard_fails": [], "reason": "reads like the author"}'}

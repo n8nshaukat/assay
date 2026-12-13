@@ -1,0 +1,11 @@
+# Candidate models for `assay sweep`, cheapest first. The first one that meets suite.yaml `selection:` wins.
+# price = USD per 1M tokens {in, out}. Fill in current prices before relying on the cost column.
+# Later: replace this file with `--models-url <ModelWatch endpoint>` returning the same list as JSON.
+models:
+  - {provider: ollama,     model: "qwen2.5:7b",              price: {in: 0, out: 0}}   # local, private-safe
+  - {provider: groq,       model: llama-3.3-70b-versatile,    price: {in: 0, out: 0}}   # free tier; non-sensitive data only
+  - {provider: openrouter, model: "<free model id>:free",     price: {in: 0, out: 0}}   # non-sensitive data only
+  - {provider: anthropic,  model: claude-haiku-5-5,           price: {in: null, out: null}}
+  - {provider: anthropic,  model: claude-sonnet-5-5,          price: {in: null, out: null}}
+  - {provider: anthropic,  model: claude-opus-5-5,            price: {in: null, out: null}}
+# Private suites (client, trading, samocapture): delete the free online rows and keep local + Anthropic only.
