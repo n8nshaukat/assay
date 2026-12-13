@@ -24,7 +24,7 @@
 | Smart matcher / course match | Wrong cert or course mapping | H | L1, L2 |
 | Training ingest | PDF text layer returns 0 rows (open) | M | L2 |
 | Training Planner (4 options, cost multipliers) | Wrong dates or costs | M | L1 |
-| Command Center / @SalConBot | Wrong action, or acts without confirming | H | L2, L4 |
+| Command Center / admin bot | Wrong action, or acts without confirming | H | L2, L4 |
 | CV/cert OCR | Field errors | M | L2 |
 
 ## 3. Eval inventory (target)
@@ -46,7 +46,7 @@
 | G1 | Modules work on happy path | ✅ |
 | G2 | L1 + incident cases automated | ⬜ (manual log checks today) |
 | G3 | L0 smoke on every deploy; L4 bulk round-trip; destructive commands need confirmation | ⬜ |
-| G4 | Daily smoke + Sheets integrity check, alerts via @SalConBot | ⬜ |
+| G4 | Daily smoke + Sheets integrity check, alerts via the admin bot | ⬜ |
 
 ## 6. Path to end state
 The app runs before its evals exist, so this is **backfill**: turn LESSONS_LEARNED_MASTER into incident cases first (E2), then add an L0 smoke run as a pre-deploy check (E3), then nightly integrity checks (E4). Write new features (Master Timesheet Generator, monthly aggregation, batch payments) **G0-first**.

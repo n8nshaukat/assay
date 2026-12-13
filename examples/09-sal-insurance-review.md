@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Build type | Document review vs. contract clauses; output is an audit-ready gap analysis |
-| Current phase | Done by hand with Claude, once (Anker policy wordings vs. £5M × 3 coverage clause) |
+| Current phase | Done by hand with Claude, once (a contractor's policy wordings vs. a three-line coverage clause) |
 | Eval maturity | **E0**, but the past review is a ready-made labelled case |
 | Status source | Memory as of 2026-09 |
 
@@ -28,4 +28,4 @@
 **Recall over precision:** a missed gap is worse than a false alarm, so recall has to be 1.0.
 
 ## 6. Path to end state
-Turn the Anker review into case #1 (all three coverages "not met", currency mismatch, wrong doc type). Add synthetic certificates (pass, borderline £4.9M, wrong currency) → package as a `contract-insurance-review` skill once the cases pass (E2). The same pattern fits the FPSO towing checklist (checklist completeness = set_f1).
+Turn that past review into case #1 (all three coverages "not met", currency mismatch, wrong doc type). Add synthetic certificates (pass, borderline £4.9M, wrong currency) → package as a `contract-insurance-review` skill once the cases pass (E2). The same pattern fits the FPSO towing checklist (checklist completeness = set_f1).

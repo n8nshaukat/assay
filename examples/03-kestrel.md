@@ -1,4 +1,4 @@
-# Kestrel / SAMOracle (+ crdo-monitor) — Eval Plan (reference)
+# Kestrel (options decision support) + alert monitor — Eval Plan (reference)
 
 | Field | Value |
 |---|---|
@@ -8,10 +8,10 @@
 | Status source | Memory as of 2026-09/12; verify |
 
 ## 1. What "good" means
-- **No suggestion ever breaks a standing rule** (no short premium through earnings, spreads only, max 2 CRDO lots, SMH hedge first, 1% risk). This is the hard safety layer.
+- **No suggestion ever breaks a standing rule** (no short premium through earnings, spreads only, a per-ticker size cap, sector hedge first, fixed % risk per trade). This is the hard safety layer.
 - Data pulled matches IBKR (positions, prices, expiries within 7 days)
 - Suggestions are useful: tracked hit rate by label (CAPITALIZE / HEDGE / COUNTER_TRADE / MANAGE / NEW_POSITION)
-- Alerts (crdo-monitor) fire when they should and stay quiet otherwise
+- Alerts (the monitor) fire when they should and stay quiet otherwise
 - The pipeline runs unattended by 8pm SGT on US trading days
 
 ## 2. Components and risk
@@ -30,7 +30,7 @@
 | Prefix | Component | Level | Scorer | Cases | Threshold |
 |---|---|---|---|---|---|
 | kestrel-l1 | Rule violations: one case per rule plus edge cases | L1 | exact | 30 | 100% |
-| kestrel-l1 | Alert replay on historical CRDO data | L1 | set_f1 (alerts vs. expected) | 20 days | ≥ 0.9 |
+| kestrel-l1 | Alert replay on historical price data for one ticker | L1 | set_f1 (alerts vs. expected) | 20 days | ≥ 0.9 |
 | kestrel-l2 | Earnings date extraction | L2 | exact | 30 tickers | 100% |
 | kestrel-l3 | Suggestion quality vs. your own decision | L3 | rubric_judge | 20 | calibrated |
 | kestrel-l5 | Suggestion outcome tracking (5/10-day P&L by label) | L5 | metric | ongoing | trend |
