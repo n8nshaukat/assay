@@ -123,6 +123,13 @@
     },
     "target": {
       "type": "object"
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Lessons-learned ids this case guards against (e.g. LL-082)"
     }
   }
 }

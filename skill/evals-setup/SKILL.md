@@ -24,7 +24,7 @@ Applies the Assay framework (levels L0–L5, gates G0–G4, maturity E0–E4) to
 **3. Incident → case** (after any bug fix or new lesson)
 1. Write one case reproducing the bug (`source: incident`).
 2. Add it to the fast tier.
-3. If a lessons-learned file exists, link the case ID next to the lesson.
+3. If a lessons-learned file exists, add `lessons: [LL-xxx]` to each incident case and run `assay lessons <suite> --lessons <file>`; it fails on any lesson with no case (untestable ones go in an allow file with a reason).
 
 **4. Model selection** (new AI component, or new candidate model)
 1. Build or reuse a 20–50 case selection set.

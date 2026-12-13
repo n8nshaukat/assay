@@ -4,6 +4,7 @@
   assay run SUITE [--tier fast|standard|full] [--out DIR] [--case ID ...] [--public-only]
   assay calibrate SUITE [--rubric FILE]
   assay sweep SUITE (--models models.yaml | --models-url URL) [--tier standard] [--all]
+  assay lessons SUITE --lessons LESSONS_LEARNED.md [--allow FILE] [--pattern REGEX]
 
 Exit codes: 0 = all run cases passed (skips allowed) · 1 = any fail/error · 2 = invalid suite/privacy breach
 """
@@ -40,6 +41,11 @@ def main(argv=None) -> int:
     g.add_argument("--models-url", help="e.g. a ModelWatch endpoint returning the models list as JSON")
     sw.add_argument("--tier", choices=list(TIERS), default="standard")
     sw.add_argument("--all", action="store_true", help="try every model instead of stopping at the first pass")
+    ls = sub.add_parser("lessons", help="flag lessons-learned entries that have no regression case")
+    ls.add_argument("suite")
+    ls.add_argument("--lessons", required=True, help="lessons-learned markdown file")
+    ls.add_argument("--allow", help="ids allowed without a case, one per line, '# reason' optional")
+    ls.add_argument("--pattern", default=r"LL-\d+", help="lesson id regex (default LL-<digits>)")
     a = p.parse_args(argv)
 
     suite = load_suite(a.suite)
@@ -61,6 +67,20 @@ def main(argv=None) -> int:
                 if not row["agree"]:
                     print(f"  disagree {row['case_id']}: you={row['label']} judge={row['judge']} ({row['score']})")
         return 0
+    if a.cmd == "lessons":
+        from .lessons import check, report_md
+        r = check(suite, a.lessons, a.allow, a.pattern)
+        out = suite.dir / "results"
+        out.mkdir(exist_ok=True)
+        (out / "lessons-drift.md").write_text(report_md(suite.config.get("name", suite.dir.name), r, a.lessons), encoding="utf-8")
+        print(f"{len(r['lessons'])} lessons, {len(r['covered'])} covered ({r['coverage']:.0%}), "
+              f"{len(r['missing'])} missing, {len(r['allowed'])} allowed, {len(r['unknown'])} unknown refs"
+              f" -> {out / 'lessons-drift.md'}")
+        for l in r["missing"]:
+            print(f"  missing: {r['lessons'][l]}")
+        for l, ids in r["unknown"].items():
+            print(f"  unknown {l} in: {', '.join(ids)}")
+        return 1 if r["missing"] else 0
     if a.cmd == "sweep":
         from .selection import load_models, sweep
         r = sweep(suite, load_models(a.models, a.models_url), a.tier, not a.all)

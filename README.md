@@ -34,6 +34,7 @@ assay run path/to/evals --tier full          # everything
 assay run path/to/evals --case kestrel-l1-0013
 assay calibrate path/to/evals                # judge vs. your labels; must reach min_agreement
 assay sweep path/to/evals --models models.yaml   # cheapest-first model selection
+assay lessons path/to/evals --lessons docs/LESSONS_LEARNED.md [--allow allow.txt]   # lessons with no case
 ```
 
 ### Judged evals (L3)
