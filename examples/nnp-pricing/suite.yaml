@@ -1,0 +1,5 @@
+name: nnp-pricing
+project: nibble-n-pop
+# Reference implementation with made-up menu prices. Point `path`/`callable` at the
+# real site's pricing function once it exists (same input/output contract).
+target: {type: python, path: ., callable: pricing_ref:quote}

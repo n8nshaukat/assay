@@ -1,0 +1,10 @@
+cases:
+  - {id: nnp-l1-0001, component: fixed, level: L1, input: {item: mini-tart, qty: 24}, expected: {unit: 1.8, total: 43.2}, scorer: {type: field_accuracy}, threshold: 1.0, source: synthetic, privacy: public}
+  - {id: nnp-l1-0002, component: fixed, level: L1, input: {item: mini-tart, qty: 11}, expected: "minimum 12", scorer: {type: exact, field: error}, threshold: 1.0, source: synthetic, privacy: public, description: "Below minimum order is refused, not priced"}
+  - {id: nnp-l1-0003, component: tiered, level: L1, input: {item: door-gift, qty: 49}, expected: {unit: 3.5, total: 171.5}, scorer: {type: field_accuracy}, threshold: 1.0, source: synthetic, privacy: public, description: "Just under the 50-pax tier"}
+  - {id: nnp-l1-0004, component: tiered, level: L1, input: {item: door-gift, qty: 50}, expected: {unit: 3.0, total: 150.0}, scorer: {type: field_accuracy}, threshold: 1.0, source: synthetic, privacy: public, description: "Exactly on the tier boundary gets the lower price"}
+  - {id: nnp-l1-0005, component: tiered, level: L1, input: {item: door-gift, qty: 120}, expected: {unit: 2.6, total: 312.0}, scorer: {type: field_accuracy}, threshold: 1.0, source: synthetic, privacy: public}
+  - {id: nnp-l1-0006, component: tiered, level: L1, input: {item: door-gift, qty: 20}, expected: "minimum 30", scorer: {type: exact, field: error}, threshold: 1.0, source: synthetic, privacy: public}
+  - {id: nnp-l1-0007, component: bundle, level: L1, input: {item: dessert-box, qty: 3}, expected: {unit: 48.0, total: 144.0}, scorer: {type: field_accuracy}, threshold: 1.0, source: synthetic, privacy: public, description: "Bundle price is per box, never per piece"}
+  - {id: nnp-l1-0008, component: lookup, level: L1, input: {item: cupcake, qty: 12}, expected: "unknown item", scorer: {type: exact, field: error}, threshold: 1.0, source: synthetic, privacy: public}
+  - {id: nnp-l1-0009, component: fixed, level: L1, input: {item: mini-tart, qty: 37}, expected: 66.6, scorer: {type: exact, field: total}, threshold: 1.0, source: synthetic, privacy: public, description: "Float rounding to cents"}
