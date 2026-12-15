@@ -19,6 +19,7 @@ ModelWatch is the model-selection back end: Assay owns the cases and gates, and 
 
 ```bash
 pip install -e .            # from this repo; gives the `assay` command
+pip install -e ".[property]"   # optional: property cases (adds Hypothesis)
 ```
 
 Python ≥ 3.10. Depends on `pyyaml` and `jsonschema`.
@@ -40,6 +41,38 @@ assay lessons path/to/evals --lessons docs/LESSONS_LEARNED.md [--allow allow.txt
 ### Judged evals (L3)
 Add `judge: {provider, model}` to suite.yaml and `scorer: {type: rubric_judge, rubric: rubric.yaml}` to cases.
 Label 10–15 cases yourself (`label: pass|fail`) and run `assay calibrate`. **Judge scores are skipped until the judge agrees with you** at the rubric's `min_agreement`, and a judge may never grade the model it is judging.
+
+### Property cases (optional)
+An ordinary case checks one input you picked. A property case states a rule that must hold for **every** input, generates hundreds of inputs, and shrinks any failure to the smallest input that still breaks the rule. It finds the edge cases nobody thought to write down.
+
+```yaml
+- id: nnp-l1-0102
+  component: properties
+  level: L1
+  input:
+    generate:                          # what to generate (strategy spec)
+      item: {sampled_from: [mini-tart, door-gift, dessert-box]}
+      qty: {integers: [1, 130]}
+      extra: {integers: [1, 20]}
+  expected: [fewer_never_costs_more]   # property functions to check
+  scorer: {type: property, module: pricing_props, examples: 300, seed: 1}
+  threshold: 1.0
+  source: synthetic
+  privacy: public
+```
+
+```python
+# pricing_props.py, next to suite.yaml
+def fewer_never_costs_more(inp, out, call):          # take `call` to run the target again
+    bigger = call({"item": inp["item"], "qty": inp["qty"] + inp["extra"]})
+    return bigger["total"] >= out["total"] or "price cliff"   # True/None = holds; False/str = broken
+```
+
+- **Generators:** `integers: [lo, hi]`, `floats: [lo, hi]`, `sampled_from: [..]`, `booleans: true`, `just: v`, `text: {min, max}`, `dates: [lo, hi]`, `lists: {of, min, max, unique}`, `one_of: [..]`, `optional: spec`, `dict: {..}`, `python: module:fn` (your own Hypothesis strategy). A plain mapping is a dict of fields; a plain value is a constant.
+- **`no_crash`** is always checked: the target raising an exception for any generated input is a failure.
+- **Score** = properties held / properties checked. Same `seed` gives the same result.
+- **Fault reports:** each broken property writes `results/faults/<case>--<property>.md` with the smallest failing input and a decide-checklist (fix code / fix rule / narrow generator). Reports, not fixes: a person decides.
+- **Aim the generator at the edges.** Random inputs rarely land on a tier boundary or an exact date by chance. Generate near the places where the rules change (tiers, cut-offs, strike ladders), and include past, today and boundary dates.
 
 ### Model selection
 `target: {type: llm, prompt: "...{field}..."}` sends a prompt template to whichever model the sweep is trying. Python and shell targets can read `ASSAY_PROVIDER` / `ASSAY_MODEL` instead.
@@ -77,9 +110,9 @@ target: {type: python, path: ., callable: kestrel_rules:evaluate}
 `${VAR}` anywhere in input/target is read from the environment. If it's unset, the case is **skipped**, not failed, so secrets and live URLs never go in case files.
 A target can return `_meta: {model, provider, cost_usd}` to record which model answered.
 
-**Scorers:** `exact` (opt. `unordered`), `numeric_tol` (`abs`/`pct`), `set_f1` (`metric: f1|precision|recall`), `field_accuracy` (`weights`, per-field `tolerance`), `regex`, `contains`, `schema_valid` (handy for "at least N items": `{type: array, minItems: N}`), `trace_check`, `latency_ms`, `cost_usd`, `rubric_judge`. Any scorer takes `field: a.b.c` to score part of the output.
+**Scorers:** `exact` (opt. `unordered`), `numeric_tol` (`abs`/`pct`), `set_f1` (`metric: f1|precision|recall`), `field_accuracy` (`weights`, per-field `tolerance`), `regex`, `contains`, `schema_valid` (handy for "at least N items": `{type: array, minItems: N}`), `trace_check`, `latency_ms`, `cost_usd`, `rubric_judge`, `property` (see above). Any scorer takes `field: a.b.c` to score part of the output.
 
-Try it offline: `assay run examples/demo-suite --tier full` · `assay sweep examples/demo-sweep --models examples/demo-sweep/models.yaml` · `assay calibrate examples/demo-judge` (an always-pass judge, so it fails calibration on purpose)
+Try it offline: `assay run examples/demo-suite --tier full` · `assay run examples/nnp-pricing` (property cases find 2 open issues on purpose; see its FINDINGS.md) · `assay sweep examples/demo-sweep --models examples/demo-sweep/models.yaml` · `assay calibrate examples/demo-judge` (an always-pass judge, so it fails calibration on purpose)
 
 ## Layout
 

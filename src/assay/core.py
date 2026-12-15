@@ -64,6 +64,12 @@ def load_suite(path: str | Path) -> Suite:
             except jsonschema.ValidationError as e:
                 suite.errors.append(f"{c.get('id', '?')} ({c['_file']}): {e.message}")
                 continue
+            if c["scorer"]["type"] == "property" and not (
+                    isinstance(c["input"].get("generate"), (dict, list)) and c["scorer"].get("module")
+                    and c["expected"]):
+                suite.errors.append(f"{c['id']} ({c['_file']}): property case needs input.generate, "
+                                    "scorer.module and expected: [property names]")
+                continue
             if c["id"] in seen:
                 suite.errors.append(f"duplicate id {c['id']}")
                 continue
@@ -121,6 +127,8 @@ def run_case(case: dict, suite: Suite, run_id: str, sha: str | None) -> dict:
     if not target:
         rec.update(status="error", detail="no target defined in suite.yaml or case")
         return rec
+    if case["scorer"]["type"] == "property":
+        return _run_property(case, suite, target, timeout, rec)
     t0 = time.perf_counter()
     try:
         output = targets.call(target, payload, suite.dir, timeout)
@@ -154,6 +162,20 @@ def run_case(case: dict, suite: Suite, run_id: str, sha: str | None) -> dict:
     return rec
 
 
+def _run_property(case, suite, target, timeout, rec) -> dict:
+    from .properties import run_property_case
+    t0 = time.perf_counter()
+    s, detail, faults = run_property_case(case, suite.dir, lambda inp: targets.call(target, inp, suite.dir, timeout))
+    rec["latency_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+    if s is None:
+        rec.update(status="skipped", detail=detail)
+        return rec
+    passed = s >= case["threshold"]
+    rec.update(score=round(s, 4), **{"pass": passed}, status="pass" if passed else "fail", detail=detail,
+               _faults=faults)
+    return rec
+
+
 def run(suite: Suite, tier: str = "fast", out_dir: str | Path | None = None,
         case_ids: list[str] | None = None) -> tuple[list[dict], Path]:
     run_id = dt.datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:4]
@@ -161,6 +183,15 @@ def run(suite: Suite, tier: str = "fast", out_dir: str | Path | None = None,
     records = [run_case(c, suite, run_id, sha) for c in select(suite, tier, case_ids)]
     out = Path(out_dir) if out_dir else suite.dir / "results"
     out.mkdir(parents=True, exist_ok=True)
+    faults = [(r["case_id"], r.pop("_faults")) for r in records if "_faults" in r]
+    if any(fs for _, fs in faults):
+        from .properties import fault_report
+        fdir = out / "faults"
+        fdir.mkdir(exist_ok=True)
+        cases = {c["id"]: c for c in suite.cases}
+        for cid, fs in faults:
+            for f in fs:
+                (fdir / f"{cid}--{f['property']}.md").write_text(fault_report(cases[cid], f, run_id, sha))
     (out / f"{run_id}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
     from .report import summary_md
     md = summary_md(suite, records, tier, run_id, sha)

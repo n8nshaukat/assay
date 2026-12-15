@@ -55,6 +55,7 @@
             "contains",
             "schema_valid",
             "rubric_judge",
+            "property",
             "trace_check",
             "latency_ms",
             "cost_usd",

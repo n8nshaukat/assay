@@ -24,6 +24,7 @@ A project's **eval maturity** (E0–E4) is the highest gate it has passed with e
 
 **Rules**
 - Go as low as possible: if L1 can catch it, don't use L3.
+- L1 has two forms: example cases (input → expected) and property cases (a rule that holds for every generated input). Example cases pin known answers; property cases find the inputs you didn't think of. Deterministic cores (pricing, rules engines, geometry, schemas) should have both by G2.
 - An L3 judge must be a different model from the one under test, and must agree with your own labels on at least 80% of a 10–20 case calibration set before its scores count.
 - L4 scenarios record the step trace so a failure can be narrowed down to the L1/L2 component behind it.
 
@@ -35,7 +36,7 @@ A project's **eval maturity** (E0–E4) is the highest gate it has passed with e
 |---|---|---|---|
 | **G0 Define** | Before build | EVALS.md §1–4 written: what good means, risks, the levels needed, thresholds | **E0** |
 | **G1 Prototype** | Works on happy path | L0 passing; 10–20 L1/L2 cases, mostly from real inputs | **E1** |
-| **G2 MVP** | Usable by you | L1 suite covers core rules; L2 ≥ 50 cases with thresholds met; known bugs added as regression cases | **E2** |
+| **G2 MVP** | Usable by you | L1 suite covers core rules (example + property cases for deterministic cores); L2 ≥ 50 cases with thresholds met; known bugs added as regression cases | **E2** |
 | **G3 Release** | Usable by others / unattended | L4 scenarios pass; suite runs automatically (CI or schedule); safety/privacy cases pass | **E3** |
 | **G4 Operate** | Running in steady state | L5 monitoring live; failures flow back into L2/L4 sets; periodic model re-selection | **E4** |
 
@@ -70,6 +71,7 @@ Required fields: `id`, `component`, `level`, `input`, `expected`, `scorer`, `thr
 | `rubric_judge` | L3; uses a `rubric.yaml` |
 | `trace_check` | L4; a required step happened or a forbidden step didn't |
 | `latency_ms` / `cost_usd` | Non-functional budgets, attachable to any case |
+| `property` | L1/L2; a rule checked over hundreds of generated inputs, failures shrunk to the smallest case and written as fault reports (`src/assay/properties.py`, optional Hypothesis extra) |
 
 Every result records: `case_id, run_id, model, provider, score, pass, latency_ms, cost_usd, timestamp, git_sha`.
 

@@ -14,7 +14,7 @@ uses_blocks: [model-router]
 depends_on: [modelwatch]
 blocker: "Phase 3 gate needs real runs on Sumang (diary labels, MANIFEST pages)"
 next_action: "On Sumang: label 10-15 diary drafts, run assay calibrate and assay sweep; then wire the 3 pilot suites to real code (Phase 4)"
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 # Assay: project state
@@ -26,6 +26,7 @@ Evals framework (runner, scorers, judge calibration, cheapest-first model sweep)
 - Phase 2 Runner + scorers (gate met, see docs/gates/phase-2.md)
 - Phase 3 code: rubric judge with calibration gate, model sweep, 6 providers
 - Phase 5 piece: `assay lessons` drift check (lessons-learned entries without a regression case)
+- v0.4 property cases (optional `[property]` extra): generated inputs, shrinking, fault reports, `evals-setup` mode 6. Piloted on nnp-pricing (2 open findings, see examples/nnp-pricing/FINDINGS.md); Kestrel properties delivered for its private repo
 
 ## Next
 - Phase 3 gate: real runs on Sumang (see ROADMAP.md "To close Phase 3")

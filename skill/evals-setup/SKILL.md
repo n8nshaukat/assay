@@ -35,6 +35,13 @@ Applies the Assay framework (levels L0–L5, gates G0–G4, maturity E0–E4) to
 1. Have the user label 10–15 cases `label: pass|fail`.
 2. Run `assay calibrate evals`; show the disagreements; refine the rubric wording, not the labels, until agreement ≥ min_agreement.
 
+**6. Property catalogue** (deterministic core: pricing, rules engine, geometry, schema; or user says "property tests", "edge cases", "what are we missing")
+1. Walk the component and list its invariants in plain words: what must hold for every input (never negative, sums match, more never cheaper, refusals are clean, a riskier trade never clears a violation). Mark each one that rests on an unconfirmed reading as ASSUMPTION.
+2. Write each as a function in `<module>_props.py` beside the suite, independent of the implementation (restate the rule; don't import it).
+3. Write a `property` case with a `generate:` spec aimed at the edges (tier boundaries, cut-off dates, matching expiries/strikes), `seed` fixed, threshold 1.0.
+4. Mutation-check the properties: break the code in a few small ways; every mutant must be caught. If one isn't, tighten the generator or add the missing direction of the rule.
+5. Run it. For each fault report, present the smallest failing input and ask the user to decide: fix the code, change the rule, or narrow the generator. Do not fix code on your own in this mode. A confirmed bug also becomes an ordinary incident case (mode 3).
+
 ## Rules
 - Write evals before code for any new phase: G0 comes first.
 - Use the lowest level that can catch the failure. An L3 judge must be a different model and calibrated (≥ 80% agreement with the user's labels).

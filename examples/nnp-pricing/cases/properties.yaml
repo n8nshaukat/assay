@@ -1,0 +1,47 @@
+# Property cases: generated orders instead of hand-picked ones. See README "Property cases".
+cases:
+  - id: nnp-l1-0101
+    component: properties
+    level: L1
+    description: "Core pricing rules hold for every known item at any quantity"
+    input:
+      generate:
+        item: {sampled_from: [mini-tart, door-gift, dessert-box]}
+        qty: {integers: [-10, 1000]}
+    expected: [result_shape, total_is_unit_times_qty, total_never_negative, accepted_stays_accepted, unit_price_never_rises]
+    scorer: {type: property, module: pricing_props, examples: 300, seed: 1}
+    threshold: 1.0
+    source: synthetic
+    privacy: public
+    added: 2026-12-15
+
+  - id: nnp-l1-0102
+    component: properties
+    level: L1
+    description: "No price cliff: a smaller order never costs more in total"
+    input:
+      generate:
+        item: {sampled_from: [mini-tart, door-gift, dessert-box]}
+        qty: {integers: [1, 130]}      # focus where the tiers change (50, 100); cliffs hide just below them
+        extra: {integers: [1, 20]}
+    expected: [fewer_never_costs_more]
+    scorer: {type: property, module: pricing_props, examples: 300, seed: 1}
+    threshold: 1.0
+    source: synthetic
+    privacy: public
+    added: 2026-12-15
+
+  - id: nnp-l1-0103
+    component: properties
+    level: L1
+    description: "Junk input (unknown items, fractional, text or missing qty) is refused, never crashes"
+    input:
+      generate:
+        item: {one_of: [{sampled_from: [mini-tart, door-gift, dessert-box]}, {text: {max: 12}}]}
+        qty: {one_of: [{integers: [-5, 200]}, {floats: [-5, 200]}, {text: {max: 4}}, {just: null}, {booleans: true}]}
+    expected: [result_shape, junk_is_refused]
+    scorer: {type: property, module: pricing_props, examples: 300, seed: 1}
+    threshold: 1.0
+    source: synthetic
+    privacy: public
+    added: 2026-12-15
